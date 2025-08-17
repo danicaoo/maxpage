@@ -693,6 +693,12 @@ header{
 .slider-track {
     display: flex;
     transition: transform 0.5s ease;
+    will-change: transform; 
+}
+
+.slider-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .block6imgs.slide {

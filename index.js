@@ -45,21 +45,35 @@ document.addEventListener('DOMContentLoaded', function() {
 
 document.addEventListener('DOMContentLoaded', () => {
     const track = document.querySelector('.slider-track');
-    const slides = document.querySelectorAll('.slide');
+    const slides = Array.from(document.querySelectorAll('.slide'));
     const prevBtn = document.querySelector('.prev-btn');
     const nextBtn = document.querySelector('.next-btn');
     const container = document.querySelector('.slider-container');
     
-    const visibleSlides = 4;
+    // Рассчитываем количество видимых слайдов динамически
+    let visibleSlides;
+    
+    function calculateVisibleSlides() {
+        const containerWidth = container.offsetWidth;
+        const slideWidth = slides[0]?.offsetWidth || 0;
+        visibleSlides = Math.floor(containerWidth / (slideWidth + 20)); // +20 для margin
+        return visibleSlides;
+    }
+    
     let currentIndex = 0;
     
     function updateSlider() {
-        const slideWidth = slides[0].offsetWidth + 10;
-        track.style.transform = `translateX(-${currentIndex * slideWidth}px)`;
+        const slideWidth = slides[0]?.offsetWidth || 0;
+        const offset = currentIndex * (slideWidth + 20); // Учитываем margin
+        track.style.transform = `translateX(-${offset}px)`;
+        
+        // Блокируем кнопки при достижении границ
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex >= slides.length - calculateVisibleSlides();
     }
     
     nextBtn.addEventListener('click', () => {
-        currentIndex = Math.min(currentIndex + 1, slides.length - visibleSlides);
+        currentIndex = Math.min(currentIndex + 1, slides.length - calculateVisibleSlides());
         updateSlider();
     });
     
@@ -68,6 +82,13 @@ document.addEventListener('DOMContentLoaded', () => {
         updateSlider();
     });
     
+    // Инициализация и обработка ресайза
+    window.addEventListener('resize', () => {
+        updateSlider();
+    });
+    
+    // Первоначальная настройка
+    calculateVisibleSlides();
     updateSlider();
 });
 
