@@ -45,35 +45,21 @@ document.addEventListener('DOMContentLoaded', function() {
 
 document.addEventListener('DOMContentLoaded', () => {
     const track = document.querySelector('.slider-track');
-    const slides = Array.from(document.querySelectorAll('.slide'));
-    const prevBtn = document.querySelector('.prev-btn');
-    const nextBtn = document.querySelector('.next-btn');
+    const slides = document.querySelectorAll('.slide');
+    const prevBtn = document.querySelector('.price-prev-btn'); 
+    const nextBtn = document.querySelector('.price-next-btn');
     const container = document.querySelector('.slider-container');
     
-    // Рассчитываем количество видимых слайдов динамически
-    let visibleSlides;
-    
-    function calculateVisibleSlides() {
-        const containerWidth = container.offsetWidth;
-        const slideWidth = slides[0]?.offsetWidth || 0;
-        visibleSlides = Math.floor(containerWidth / (slideWidth + 20)); // +20 для margin
-        return visibleSlides;
-    }
-    
+    const visibleSlides = 4;
     let currentIndex = 0;
     
     function updateSlider() {
-        const slideWidth = slides[0]?.offsetWidth || 0;
-        const offset = currentIndex * (slideWidth + 20); // Учитываем margin
-        track.style.transform = `translateX(-${offset}px)`;
-        
-        // Блокируем кнопки при достижении границ
-        prevBtn.disabled = currentIndex === 0;
-        nextBtn.disabled = currentIndex >= slides.length - calculateVisibleSlides();
+        const slideWidth = slides[0].offsetWidth + 10;
+        track.style.transform = `translateX(-${currentIndex * slideWidth}px)`;
     }
     
     nextBtn.addEventListener('click', () => {
-        currentIndex = Math.min(currentIndex + 1, slides.length - calculateVisibleSlides());
+        currentIndex = Math.min(currentIndex + 1, slides.length - visibleSlides);
         updateSlider();
     });
     
@@ -82,15 +68,9 @@ document.addEventListener('DOMContentLoaded', () => {
         updateSlider();
     });
     
-    // Инициализация и обработка ресайза
-    window.addEventListener('resize', () => {
-        updateSlider();
-    });
-    
-    // Первоначальная настройка
-    calculateVisibleSlides();
     updateSlider();
 });
+
 
 document.addEventListener('DOMContentLoaded', function() {
     const casesTrack = document.querySelector('.cases-track');
