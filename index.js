@@ -48,36 +48,86 @@ document.addEventListener('DOMContentLoaded', () => {
     const slides = document.querySelectorAll('.slide');
     const prevBtn = document.querySelector('.price-prev-btn'); 
     const nextBtn = document.querySelector('.price-next-btn');
-    const container = document.querySelector('.slider-container');
     
-    const visibleSlides = 4;
-    let currentIndex = 0;
-    
-    function updateSlider() {
-        const slideWidth = slides[0].offsetWidth + 10;
-        track.style.transform = `translateX(-${currentIndex * slideWidth}px)`;
+    // Оригинальный код для экранов >1400px
+    if (window.innerWidth > 1400) {
+        const visibleSlides = 4;
+        let currentIndex = 0;
+        
+        function updateSlider() {
+            const slideWidth = slides[0].offsetWidth + 10;
+            track.style.transform = `translateX(-${currentIndex * slideWidth}px)`;
+        }
+        
+        nextBtn.addEventListener('click', () => {
+            currentIndex = Math.min(currentIndex + 1, slides.length - visibleSlides);
+            updateSlider();
+        });
+        
+        prevBtn.addEventListener('click', () => {
+            currentIndex = Math.max(currentIndex - 1, 0);
+            updateSlider();
+        });
+        
+        updateSlider();
     }
-    
-    nextBtn.addEventListener('click', () => {
-        currentIndex = Math.min(currentIndex + 1, slides.length - visibleSlides);
+    // Адаптация для экранов <=1400px
+    else {
+        let visibleSlides = 3; // По умолчанию для десктопа
+        let currentIndex = 0;
+        
+        // Определение количества видимых слайдов
+        function updateVisibleSlides() {
+            if (window.innerWidth < 576) {
+                visibleSlides = 1;
+            } else if (window.innerWidth < 992) {
+                visibleSlides = 2;
+            } else {
+                visibleSlides = 3;
+            }
+        }
+        
+        function updateSlider() {
+            updateVisibleSlides();
+            const slideWidth = slides[0].offsetWidth + 20;
+            const maxIndex = Math.max(slides.length - visibleSlides, 0);
+            currentIndex = Math.min(currentIndex, maxIndex);
+            track.style.transform = `translateX(-${currentIndex * slideWidth}px)`;
+        }
+        
+        nextBtn.addEventListener('click', () => {
+            const maxIndex = Math.max(slides.length - visibleSlides, 0);
+            if (currentIndex < maxIndex) {
+                currentIndex++;
+                updateSlider();
+            }
+        });
+        
+        prevBtn.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateSlider();
+            }
+        });
+        
+        // Обработка изменения размера окна
+        window.addEventListener('resize', () => {
+            updateSlider();
+        });
+        
+        // Инициализация
+        updateVisibleSlides();
         updateSlider();
-    });
-    
-    prevBtn.addEventListener('click', () => {
-        currentIndex = Math.max(currentIndex - 1, 0);
-        updateSlider();
-    });
-    
-    updateSlider();
+    }
 });
-
 
 document.addEventListener('DOMContentLoaded', function() {
     const casesTrack = document.querySelector('.cases-track');
     const casesSlides = document.querySelectorAll('.cases-slide');
     const casesPrev = document.querySelector('.cases-prev');
     const casesNext = document.querySelector('.cases-next');
-    
+
+
     let casesCurrent = 0;
     const casesTotal = casesSlides.length;
     
@@ -94,6 +144,8 @@ document.addEventListener('DOMContentLoaded', function() {
         casesCurrent = (casesCurrent - 1 + casesTotal) % casesTotal;
         updateCasesSlider();
     });
+
+    
     
     updateCasesSlider();
 });
@@ -208,13 +260,10 @@ document.addEventListener('DOMContentLoaded', function() {
     let currentStep = 0;
     const totalSteps = steps.length;
     
-    // Устанавливаем общее количество шагов
     totalStepsEl.textContent = totalSteps;
     
-    // Показываем первый шаг
     showStep(currentStep);
     
-    // Обработчики для кнопок "Далее"
     nextButtons.forEach(button => {
         button.addEventListener('click', () => {
             if (currentStep < steps.length - 1) {
@@ -225,7 +274,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    // Обработчики для кнопок "Назад"
     prevButtons.forEach(button => {
         button.addEventListener('click', () => {
             if (currentStep > 0) {
@@ -241,7 +289,6 @@ document.addEventListener('DOMContentLoaded', function() {
             s.classList.toggle('active', index === step);
         });
         
-        // Активируем/деактивируем кнопки навигации
         const prevButtons = document.querySelectorAll('.prev-btn');
         prevButtons.forEach(btn => {
             btn.disabled = step === 0;
